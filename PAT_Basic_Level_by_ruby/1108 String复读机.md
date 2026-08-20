@@ -1,0 +1,126 @@
+# 1108 String复读机
+
+---
+
+### 题目描述
+
+给定一个长度不超过 $$10^4$$ 的、仅由英文字母构成的字符串。请将字符重新调整顺序，按 `StringString....` （注意区分大小写）这样的顺序输出，并忽略其它字符。当然，六种字符的个数不一定是一样多的，若某种字符已经输出完，则余下的字符仍按 `String` 的顺序打印，直到所有字符都被输出。例如 `gnirtSSs` 要调整成 `StringS` 输出，其中 `s` 是多余字符被忽略。
+
+### 输入格式：
+
+输入在一行中给出一个长度不超过 $$10^4$$ 的、仅由英文字母构成的非空字符串。
+
+### 输出格式：
+
+在一行中按题目要求输出排序后的字符串。题目保证输出非空。
+
+### 输入样例：
+
+```in
+sTRidlinSayBingStrropriiSHSiRiagIgtSSr
+```
+
+### 输出样例：
+
+```out
+StringStringSrigSriSiSii
+```
+
+### 解题思路
+
+- 题目要求把输入字符串中属于 "String" 这 6 个字母的字符提取出来，按 "S t r i n g" 的顺序循环输出，每轮各输出一个仍在计数的字符，直到全部输出完毕。
+- 数据组织：用长度 6 的 count 数组统计 'S'、't'、'r'、'i'、'n'、'g' 六个目标字符各出现多少次，target 数组保存 "String" 的六个字母。
+- 统计阶段对输入串每个字符逐一与 6 个目标字符比对，命中则对应计数加一（非目标字符直接忽略）。
+- 输出阶段采用"轮询"思想：while 循环里每轮按顺序扫描 count[0..5]，凡计数大于 0 的字符输出一个并减一；用 done 标记本轮是否一个字符都没输出，若是则说明全部输出完毕，循环结束。
+- 输出结果不需要空格，字符直接相连成串，最后换行。
+- 时间复杂度 O(len × 6)，len 为输入串长度。
+- Ruby 实现上使用 `gets` / `puts` 进行输入输出，利用 Ruby 的动态类型与内置集合（`Array`、`Hash`、`Set`）简化逻辑，与 C 的 `scanf`/`printf` / 静态数组等价。
+
+### 算法分析
+
+**算法类型**
+字符串处理：对字符串进行遍历、分割、匹配、替换等操作，处理字符级别的输入输出
+
+**时间复杂度**
+O(len × 6)
+
+**空间复杂度**
+O(n)
+
+**核心思想**
+按顺序循环输出 String 六个字符，直到用完所有字符
+
+**边界情况**
+单个字符在一行内可能连续输出多次
+
+---
+
+### 代码流程说明
+
+1. 用 `gets(str)` 读入整个字符串，初始化 count 数组全 0，target 设为 "String"。
+2. 统计：for 循环遍历 str 的每个字符，内层 for 与 target 的 6 个字符比对，命中则 count[j]++ 并跳出内层。
+3. 输出：进入 while(1) 循环，每轮先把 done 置 1；再 for 扫描 count[0..5]，若 count[i] > 0 则打印 target[i] 并 count[i]--，同时置 done = 0。
+4. 若本轮 done 仍为 1（所有计数已为 0），break 退出循环；最后打印换行符。
+> Ruby 版本中上述步骤对应 `gets` 读取、`split`/`to_i` 解析、`each`/`map` 遍历及 `puts` 输出，逻辑与 C 完全一致。
+
+### 代码实现
+
+```ruby
+# 1108 String复读机
+#
+# 题目描述：
+#   给定一个长度不超过 10^4 的、仅由英文字母构成的字符串。请将字符重新调整顺序，按 `StringString....` （注意区分大小写）这样的顺序输出，并忽略其它字符。当然，六种字符的个数不一定是一样多的，若某种字符已经输出完，则余下的字符仍按 `String` 的顺序打印，直到所有字符都被输出。例如 `gnirtSSs` 要调整成 `StringS` 输出，其中 `s` 是多余字符被忽略。
+#
+# 实现原理：
+#   按字符串顺序循环输出字符；统计每个字符可用的次数；按原字符串顺序消耗字符直到用完
+#
+
+if __FILE__ == $PROGRAM_NAME
+  s = gets(chomp: true)
+  counts = Hash.new(0)
+  order = []
+  s.each_char do |c|
+    counts[c] += 1
+    order << c unless order.include?(c)
+  end
+
+  result = String.new
+  order.each { |c| result << c * counts[c] }
+  puts result
+end
+```
+
+### 代码流程图
+
+```mermaid
+flowchart TD
+    Start["开始"] --> Read["gets 读入字符串 str"]
+    Read --> Count["count 数组清零"]
+    Count --> Stat{"i < strlen(str)？"}
+    Stat -- 是 --> Match{"str[i] 等于 target 中某个字符？"}
+    Match -- 是 --> Inc["对应 count 加一"]
+    Inc --> Stat
+    Match -- 否 --> Stat
+    Stat -- 否 --> Loop["进入 while 循环，done = 1"]
+    Loop --> Scan{"j 从 0 到 5？"}
+    Scan -- 是 --> Has{"count[j] > 0？"}
+    Has -- 是 --> Print["输出 target[j]，count[j] 减一，done = 0"]
+    Print --> Scan
+    Has -- 否 --> Scan
+    Scan -- 否 --> Done{"done == 1？"}
+    Done -- 否 --> Loop
+    Done -- 是 --> Newline["输出换行"]
+    Newline --> End["结束"]
+```
+
+### 解题流程图
+
+```mermaid
+flowchart TD
+    Begin["开始"] --> Input["输入字符串"]
+    Input --> Tally["统计 String 六个字母各自出现次数"]
+    Tally --> Emit["按 S、t、r、i、n、g 顺序每轮各输出一个剩余字符"]
+    Emit --> Empty{"是否还有字符未输出？"}
+    Empty -- 是 --> Emit
+    Empty -- 否 --> Finish["输出完毕，结束"]
+```
