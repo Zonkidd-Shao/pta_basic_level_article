@@ -61,7 +61,7 @@ StringStringSrigSriSiSii
 #   注意区分大小写，仅输出String中的6个字符。
 # 时间复杂度：O(n + k)，n为输入长度，k为输出长度（统计+循环输出）
 # 空间复杂度：O(1)，仅用6个计数器
-s<-scan("stdin",what="",quiet=TRUE)[1];a<-strsplit(s,"")[[1]];for(ch in strsplit("GPLT","")[[1]])cat(strrep(ch,sum(toupper(a)==ch)),sep="");cat("\n")
+s<-readLines("stdin",warn=FALSE)[1];a<-strsplit(s,"")[[1]];letters4<-strsplit("String","")[[1]];cnt<-setNames(integer(6),letters4);for(ch in a)if(ch%in%letters4)cnt[ch]<-cnt[ch]+1L;while(any(cnt>0)){for(ch in letters4)if(cnt[ch]>0){cat(ch);cnt[ch]<-cnt[ch]-1L}};cat("\n")
 ```
 
 ### 代码流程图

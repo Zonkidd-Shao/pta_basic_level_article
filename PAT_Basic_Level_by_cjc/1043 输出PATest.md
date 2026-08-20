@@ -57,7 +57,7 @@ import std.convert.*
 
 main() {
     let s = getStdIn().readln().getOrThrow()
-    
+
     // 统计6个目标字符的出现次数，分别对应 P、A、T、e、s、t
     var cntP: Int64 = 0
     var cntA: Int64 = 0
@@ -65,7 +65,7 @@ main() {
     var cnte: Int64 = 0
     var cnts: Int64 = 0
     var cntt: Int64 = 0
-    
+
     // 遍历字符串，统计各字符出现次数
     for (ch in s) {
         if (ch == 80) { cntP++ }       // 'P' ASCII=80
@@ -75,9 +75,9 @@ main() {
         else if (ch == 115) { cnts++ } // 's' ASCII=115
         else if (ch == 116) { cntt++ } // 't' ASCII=116
     }
-    
+
     var sb = ""  // 用于拼接输出结果
-    
+
     // 循环输出，直到所有字符都输出完毕
     while (cntP > 0 || cntA > 0 || cntT > 0 || cnte > 0 || cnts > 0 || cntt > 0) {
         // 每轮按 PATest 的顺序依次输出，有剩余的就输出一个
@@ -88,7 +88,7 @@ main() {
         if (cnts > 0) { sb += "s"; cnts-- }
         if (cntt > 0) { sb += "t"; cntt-- }
     }
-    
+
     println(sb)
 }
 ```

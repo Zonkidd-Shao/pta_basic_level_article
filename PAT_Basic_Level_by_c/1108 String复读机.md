@@ -45,7 +45,7 @@ StringStringSrigSriSiSii
 O(len × 6)
 
 **空间复杂度**
-O(n)
+O(L)，L 为输入字符串长度
 
 **核心思想**
 按顺序循环输出 String 六个字符，直到用完所有字符
@@ -57,7 +57,7 @@ O(n)
 
 ### 代码流程说明
 
-1. 用 `gets(str)` 读入整个字符串，初始化 count 数组全 0，target 设为 "String"。
+1. 用 `fgets` 读入整个字符串并去掉行尾换行，初始化 count 数组全 0，target 设为 "String"。
 2. 统计：for 循环遍历 str 的每个字符，内层 for 与 target 的 6 个字符比对，命中则 count[j]++ 并跳出内层。
 3. 输出：进入 while(1) 循环，每轮先把 done 置 1；再 for 扫描 count[0..5]，若 count[i] > 0 则打印 target[i] 并 count[i]--，同时置 done = 0。
 4. 若本轮 done 仍为 1（所有计数已为 0），break 退出循环；最后打印换行符。
@@ -81,7 +81,8 @@ O(n)
 
 int main() {
     char str[10001];        // 输入字符串
-    gets(str);
+    fgets(str, sizeof(str), stdin);
+    str[strcspn(str, "\r\n")] = '\0';
     int count[6] = {0};     // 统计 'S' 't' 'r' 'i' 'n' 'g' 各字符出现次数
     char target[] = "String";
     int len = strlen(str);
@@ -113,7 +114,7 @@ int main() {
 
 ```mermaid
 flowchart TD
-    Start["开始"] --> Read["gets 读入字符串 str"]
+    Start["开始"] --> Read["fgets 读入字符串 str"]
     Read --> Count["count 数组清零"]
     Count --> Stat{"i < strlen(str)？"}
     Stat -- 是 --> Match{"str[i] 等于 target 中某个字符？"}

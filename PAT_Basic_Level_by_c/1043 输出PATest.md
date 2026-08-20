@@ -43,7 +43,7 @@ PATestPATestPTetPTePePee
 O(len + 总输出量)
 
 **空间复杂度**
-O(n)
+O(1)
 
 **核心思想**
 用数组统计 PATest 六个字符的出现次数，按顺序循环输出直到用完
@@ -79,7 +79,7 @@ int main() {
     char c;
     
     while ((c = getchar()) != '\n') {
-        map[c]++;
+        map[(unsigned char)c]++;
     }
     
     while (map['P'] > 0 || map['A'] > 0 || map['T'] > 0 ||  // 只要还有目标字符剩余就继续循环

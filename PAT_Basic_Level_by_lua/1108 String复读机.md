@@ -43,7 +43,7 @@ StringStringSrigSriSiSii
 字符串处理与遍历
 
 **时间复杂度**
-O(N) 或 O(N log N)
+O(L)，其中 L 为输入字符串长度
 
 **空间复杂度**
 O(N)

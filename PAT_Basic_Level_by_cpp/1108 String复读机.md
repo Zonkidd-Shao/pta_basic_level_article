@@ -28,89 +28,61 @@ StringStringSrigSriSiSii
 
 ### 解题思路
 
-- 读入 N 及 N 个字符串。
-- 对每个字符串，连续输出两次（s[i] + s[i]），实现"复读"效果。
-- 除最后一个字符串外，输出后加空格分隔。
-- 最后输出换行。
-- 时间复杂度 O(N × L)，空间复杂度 O(N × L)。
+统计字符 S、t、r、i、n、g 的数量。每轮按 `String` 顺序输出仍有剩余的字符，直到六种字符全部输出完。
 
 ### 算法分析
 
-**算法类型**
-模拟迭代（字符串复读输出）
-
-**时间复杂度**
-O(N × L)，其中 L 为字符串平均长度
-
-**空间复杂度**
-O(N × L)，用于存储所有字符串
-
-**核心思想**
-将每个字符串连续输出两遍，并用空格分隔各结果
-
-**边界情况**
-最后一个字符串后不加空格；需正确处理输入结束
-
----
+统计和输出均为 O(L)，空间复杂度 O(1)。
 
 ### 代码流程说明
 
-1. 读入字符串个数 n，若输入失败则退出。
-2. 循环读入 n 个字符串存入 vector。
-3. 遍历每个字符串，连续输出两次（复读）。
-4. 除最后一个外，输出后加空格分隔。
-5. 最后输出换行。
+1. 统计 `String` 六个字符的出现次数，忽略其他字符。
+2. 循环按 `String` 顺序输出仍有剩余的字符，并减少对应计数。
+3. 六种字符全部输出后结束。
 
 ### 代码实现
 
 ```cpp
 #include <iostream>
 #include <string>
-#include <vector>
-
 using namespace std;
 
 int main() {
-    int n;
-    if (!(cin >> n)) return 0;
-    vector<string> s(n);
-    for (int i = 0; i < n; ++i) cin >> s[i];     // 读入 N 个字符串
-    for (int i = 0; i < n; ++i) {
-        cout << s[i] << s[i];                    // 复读：每个字符串输出两遍
-        if (i + 1 < n) cout << ' ';              // 除最后一个外，输出空格分隔
+    string s; getline(cin, s);
+    const string order = "String";
+    int count[256] = {};
+    for (unsigned char c : s) ++count[c];
+    string result;
+    bool remain = true;
+    while (remain) {
+        remain = false;
+        for (char c : order) if (count[(unsigned char)c]) {
+            result += c;
+            --count[(unsigned char)c];
+            remain = true;
+        }
     }
-    cout << endl;
+    cout << result << '\n';
     return 0;
 }
 ```
-
 ### 代码流程图
 
 ```mermaid
 flowchart TD
-    A["开始"] --> B["读入字符串个数 n"]
-    B --> C{"输入是否有效?"}
-    C -- "否" --> D["退出"]
-    C -- "是" --> E["读入 n 个字符串"]
-    E --> F["i = 0"]
-    F --> G{"i < n?"}
-    G -- "否" --> H["输出换行"]
-    G -- "是" --> I["输出 s[i] + s[i]"]
-    I --> J{"i + 1 < n?"}
-    J -- "是" --> K["输出空格"]
-    J -- "否" --> L["i 加 1"]
-    K --> L
-    L --> G
-    H --> M["结束"]
+    A[开始] --> B[统计 String 六个字符]
+    B --> C[按固定顺序循环输出]
+    C --> D[减少已输出字符计数]
+    D --> E[全部输出后结束]
+    E --> F[结束]
 ```
 
 ### 解题流程图
 
 ```mermaid
 flowchart TD
-    A["开始"] --> B["读入 N 个字符串"]
-    B --> C["对每个字符串复读输出两遍"]
-    C --> D["用空格分隔各结果"]
-    D --> E["输出换行"]
-    E --> F["结束"]
+    A[输入] --> B[按固定顺序循环输出]
+    B --> C[减少已输出字符计数]
+    C --> D[全部输出后结束]
+    D --> E[输出]
 ```

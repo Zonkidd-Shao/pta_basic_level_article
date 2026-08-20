@@ -34,7 +34,7 @@ StringStringSrigSriSiSii
 - 输出阶段采用"轮询"思想：while 循环里每轮按顺序扫描 count[0..5]，凡计数大于 0 的字符输出一个并减一；用 done 标记本轮是否一个字符都没输出，若是则说明全部输出完毕，循环结束。
 - 输出结果不需要空格，字符直接相连成串，最后换行。
 - 时间复杂度 O(len × 6)，len 为输入串长度。
-- Ruby 实现上使用 `gets` / `puts` 进行输入输出，利用 Ruby 的动态类型与内置集合（`Array`、`Hash`、`Set`）简化逻辑，与 C 的 `scanf`/`printf` / 静态数组等价。
+- Ruby 使用标准输入输出和内置数据结构实现题目要求的处理逻辑。
 
 ### 算法分析
 
@@ -61,33 +61,30 @@ O(n)
 2. 统计：for 循环遍历 str 的每个字符，内层 for 与 target 的 6 个字符比对，命中则 count[j]++ 并跳出内层。
 3. 输出：进入 while(1) 循环，每轮先把 done 置 1；再 for 扫描 count[0..5]，若 count[i] > 0 则打印 target[i] 并 count[i]--，同时置 done = 0。
 4. 若本轮 done 仍为 1（所有计数已为 0），break 退出循环；最后打印换行符。
-> Ruby 版本中上述步骤对应 `gets` 读取、`split`/`to_i` 解析、`each`/`map` 遍历及 `puts` 输出，逻辑与 C 完全一致。
+> Ruby 实现使用 `gets`、`STDIN.read`、`split`、集合操作和 `puts` 完成输入解析、计算与输出。
 
 ### 代码实现
 
 ```ruby
 # 1108 String复读机
-#
-# 题目描述：
-#   给定一个长度不超过 10^4 的、仅由英文字母构成的字符串。请将字符重新调整顺序，按 `StringString....` （注意区分大小写）这样的顺序输出，并忽略其它字符。当然，六种字符的个数不一定是一样多的，若某种字符已经输出完，则余下的字符仍按 `String` 的顺序打印，直到所有字符都被输出。例如 `gnirtSSs` 要调整成 `StringS` 输出，其中 `s` 是多余字符被忽略。
-#
-# 实现原理：
-#   按字符串顺序循环输出字符；统计每个字符可用的次数；按原字符串顺序消耗字符直到用完
-#
+text = STDIN.gets.chomp
+target = 'String'
+counts = target.chars.to_h { |char| [char, text.count(char)] }
+result = +''
 
-if __FILE__ == $PROGRAM_NAME
-  s = gets(chomp: true)
-  counts = Hash.new(0)
-  order = []
-  s.each_char do |c|
-    counts[c] += 1
-    order << c unless order.include?(c)
+loop do
+  produced = false
+  target.each_char do |char|
+    next unless counts[char].positive?
+
+    result << char
+    counts[char] -= 1
+    produced = true
   end
-
-  result = String.new
-  order.each { |c| result << c * counts[c] }
-  puts result
+  break unless produced
 end
+
+puts result
 ```
 
 ### 代码流程图
@@ -96,7 +93,7 @@ end
 flowchart TD
     Start["开始"] --> Read["gets 读入字符串 str"]
     Read --> Count["count 数组清零"]
-    Count --> Stat{"i < strlen(str)？"}
+    Count --> Stat{"i < length(str)？"}
     Stat -- 是 --> Match{"str[i] 等于 target 中某个字符？"}
     Match -- 是 --> Inc["对应 count 加一"]
     Inc --> Stat
